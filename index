@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 1 Math Test - Addition and Subtraction</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        body {
+            background-color: #f0f8ff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #4a6fa5;
+            margin-bottom: 10px;
+        }
+        .instructions {
+            background-color: #e6f2ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #ffe6e6;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .question-container {
+            display: none;
+            text-align: left;
+        }
+        .question {
+            background-color: #f9f9f9;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #4a6fa5;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .option {
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .option:hover {
+            background-color: #e0e0e0;
+        }
+        .option.selected {
+            background-color: #b8d4ff;
+            border: 2px solid #4a6fa5;
+        }
+        button {
+            background-color: #4a6fa5;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #3a5a80;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .result-container {
+            display: none;
+            text-align: center;
+        }
+        .score {
+            font-size: 36px;
+            font-weight: bold;
+            color: #4a6fa5;
+            margin: 20px 0;
+        }
+        .summary {
+            text-align: left;
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .correct {
+            color: #27ae60;
+        }
+        .incorrect {
+            color: #e74c3c;
+        }
+        .question-number {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .q-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+        .q-number.current {
+            background-color: #4a6fa5;
+            color: white;
+        }
+        .q-number.answered {
+            background-color: #b8d4ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Class 1 Math Test</h1>
+        <p>Addition and Subtraction of Single-Digit Numbers</p>
+        
+        <div id="start-container">
+            <div class="instructions">
+                <h3>Instructions:</h3>
+                <ul>
+                    <li>This test contains 15 questions.</li>
+                    <li>You have 30 minutes to complete the test.</li>
+                    <li>Each question has 4 options. Select the correct answer.</li>
+                    <li>Each question carries 1 mark.</li>
+                    <li>You can submit the test before time by clicking the Submit button.</li>
+                    <li>The test will auto-submit after 30 minutes.</li>
+                </ul>
+            </div>
+            <button id="start-btn">Start Test</button>
+        </div>
+        
+        <div id="test-container" class="question-container">
+            <div class="timer" id="timer">30:00</div>
+            
+            <div class="question-number" id="question-numbers">
+                <!-- Question numbers will be generated here -->
+            </div>
+            
+            <div id="question-area">
+                <!-- Questions will be displayed here -->
+            </div>
+            
+            <div>
+                <button id="prev-btn" disabled>Previous</button>
+                <button id="next-btn">Next</button>
+                <button id="submit-btn">Submit Test</button>
+            </div>
+        </div>
+        
+        <div id="result-container" class="result-container">
+            <h2>Test Results</h2>
+            <div class="score" id="score">Score: 0/15</div>
+            
+            <div class="summary" id="summary">
+                <!-- Result summary will be displayed here -->
+            </div>
+            
+            <button id="restart-btn">Take Test Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables
+        let currentQuestion = 0;
+        let answers = [];
+        let timeLeft = 30 * 60; // 30 minutes in seconds
+        let timerInterval;
+        let questions = [];
+        
+        // DOM Elements
+        const startContainer = document.getElementById('start-container');
+        const testContainer = document.getElementById('test-container');
+        const resultContainer = document.getElementById('result-container');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const timerElement = document.getElementById('timer');
+        const questionArea = document.getElementById('question-area');
+        const questionNumbers = document.getElementById('question-numbers');
+        const scoreElement = document.getElementById('score');
+        const summaryElement = document.getElementById('summary');
+        
+        // Generate random single-digit addition and subtraction questions
+        function generateQuestions() {
+            questions = [];
+            
+            for (let i = 0; i < 15; i++) {
+                let num1 = Math.floor(Math.random() * 10); // 0-9
+                let num2 = Math.floor(Math.random() * 10); // 0-9
+                
+                // Alternate between addition and subtraction
+                let isAddition = Math.random() > 0.5;
+                
+                let questionText, correctAnswer;
+                
+                if (isAddition) {
+                    questionText = `${num1} + ${num2} = ?`;
+                    correctAnswer = num1 + num2;
+                } else {
+                    // Ensure result is non-negative for subtraction
+                    if (num1 < num2) {
+                        [num1, num2] = [num2, num1]; // Swap to avoid negative results
+                    }
+                    questionText = `${num1} - ${num2} = ?`;
+                    correctAnswer = num1 - num2;
+                }
+                
+                // Generate options
+                let options = [correctAnswer];
+                
+                // Add incorrect options
+                while (options.length < 4) {
+                    let option;
+                    // Generate options that are close to the correct answer
+                    if (Math.random() > 0.5) {
+                        option = correctAnswer + Math.floor(Math.random() * 3) + 1;
+                    } else {
+                        option = Math.max(0, correctAnswer - Math.floor(Math.random() * 3) - 1);
+                    }
+                    
+                    // Ensure option is unique and between 0 and 18 (max possible for single-digit addition)
+                    if (!options.includes(option) && option >= 0 && option <= 18) {
+                        options.push(option);
+                    }
+                }
+                
+                // Shuffle options
+                options.sort(() => Math.random() - 0.5);
+                
+                questions.push({
+                    text: questionText,
+                    options: options,
+                    correctAnswer: correctAnswer
+                });
+            }
+        }
+        
+        // Start the test
+        function startTest() {
+            generateQuestions();
+            answers = new Array(questions.length).fill(null);
+            
+            startContainer.style.display = 'none';
+            testContainer.style.display = 'block';
+            
+            // Generate question numbers
+            questionNumbers.innerHTML = '';
+            for (let i = 0; i < questions.length; i++) {
+                const qNumber = document.createElement('div');
+                qNumber.className = 'q-number';
+                qNumber.textContent = i + 1;
+                qNumber.addEventListener('click', () => goToQuestion(i));
+                questionNumbers.appendChild(qNumber);
+            }
+            
+            displayQuestion(0);
+            startTimer();
+        }
+        
+        // Display a question
+        function displayQuestion(index) {
+            currentQuestion = index;
+            
+            // Update question numbers
+            const qNumbers = document.querySelectorAll('.q-number');
+            qNumbers.forEach((q, i) => {
+                q.classList.remove('current', 'answered');
+                if (i === index) {
+                    q.classList.add('current');
+                } else if (answers[i] !== null) {
+                    q.classList.add('answered');
+                }
+            });
+            
+            // Update navigation buttons
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === questions.length - 1;
+            
+            // Display the question
+            const question = questions[index];
+            questionArea.innerHTML = `
+                <div class="question">
+                    <h3>Question ${index + 1}:</h3>
+                    <p>${question.text}</p>
+                    <div class="options">
+                        ${question.options.map((option, i) => `
+                            <div class="option ${answers[index] === option ? 'selected' : ''}" data-option="${option}">
+                                ${String.fromCharCode(65 + i)}) ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            // Add event listeners to options
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Deselect all options
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Select clicked option
+                    this.classList.add('selected');
+                    
+                    // Save answer
+                    answers[index] = parseInt(this.getAttribute('data-option'));
+                    
+                    // Update question number display
+                    qNumbers[index].classList.add('answered');
+                });
+            });
+        }
+        
+        // Navigate to a specific question
+        function goToQuestion(index) {
+            displayQuestion(index);
+        }
+        
+        // Previous question
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                displayQuestion(currentQuestion - 1);
+            }
+        }
+        
+        // Next question
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                displayQuestion(currentQuestion + 1);
+            }
+        }
+        
+        // Start the timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                
+                // Update timer display
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Change color when time is running out
+                if (timeLeft <= 300) { // 5 minutes
+                    timerElement.style.color = '#e74c3c';
+                    timerElement.style.backgroundColor = '#ffcccc';
+                }
+                
+                // Auto-submit when time is up
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitTest();
+                }
+            }, 1000);
+        }
+        
+        // Submit the test
+        function submitTest() {
+            clearInterval(timerInterval);
+            
+            // Calculate score
+            let score = 0;
+            let summaryHTML = '';
+            
+            for (let i = 0; i < questions.length; i++) {
+                const question = questions[i];
+                const userAnswer = answers[i];
+                const isCorrect = userAnswer === question.correctAnswer;
+                
+                if (isCorrect) {
+                    score++;
+                }
+                
+                summaryHTML += `
+                    <div class="question">
+                        <p><strong>Question ${i + 1}:</strong> ${question.text}</p>
+                        <p>Your answer: ${userAnswer !== null ? userAnswer : 'Not answered'} 
+                        <span class="${isCorrect ? 'correct' : 'incorrect'}">${isCorrect ? '✓ Correct' : '✗ Incorrect'}</span></p>
+                        <p>Correct answer: ${question.correctAnswer}</p>
+                    </div>
+                `;
+            }
+            
+            // Display results
+            testContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            scoreElement.textContent = `Score: ${score}/${questions.length}`;
+            summaryElement.innerHTML = summaryHTML;
+        }
+        
+        // Restart the test
+        function restartTest() {
+            currentQuestion = 0;
+            answers = [];
+            timeLeft = 30 * 60;
+            
+            resultContainer.style.display = 'none';
+            startContainer.style.display = 'block';
+            
+            timerElement.textContent = '30:00';
+            timerElement.style.color = '#e74c3c';
+            timerElement.style.backgroundColor = '#ffe6e6';
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', startTest);
+        prevBtn.addEventListener('click', previousQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+        submitBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to submit the test?')) {
+                submitTest();
+            }
+        });
+        restartBtn.addEventListener('click', restartTest);
+    </script>
+</body>
+</html>
